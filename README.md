@@ -4,24 +4,18 @@
 
 ## 一、仓库里有什么
 
+`voice-bgm-demo/` 只放 BGM，现在只有一条：
+
 | 文件 | 规格 | 用途 | 直链 |
 |---|---|---|---|
-| `sample-voice-punv1.mp3` | 26.25s · 44.1kHz 立体声 · 192kbps | **音色样本**，入库用这一段，别再压缩 | [voice-bgm-demo/sample-voice-punv1.mp3](https://raw.githubusercontent.com/MuchenXu-7kh/image/main/voice-bgm-demo/sample-voice-punv1.mp3) |
 | `bgm-we-never-vibe-trimmed.mp3` | 147.80s · 44.1kHz 单声道 · 321kbps（含 512×512 封面） | **BGM**，《We Never（若如初见）Vibe 氛围版》·秋成，开头 2 秒已剪掉 | [bgm-we-never-vibe-trimmed.mp3](https://raw.githubusercontent.com/MuchenXu-7kh/image/main/voice-bgm-demo/bgm-we-never-vibe-trimmed.mp3) |
-| `bgm-ep04-stayup-trimmed.mp3` | 343.19s · 48kHz 立体声 · 320kbps | **成片音轨**：《熬夜的代价》ep04 混音成品（复刻口播 + We Never BGM），已剪掉开头 0.45s 空 BGM 与结尾 1.0s 尾音，人声 0.0s 起 | [bgm-ep04-stayup-trimmed.mp3](https://raw.githubusercontent.com/MuchenXu-7kh/image/main/voice-bgm-demo/bgm-ep04-stayup-trimmed.mp3) |
-| `demo-vo-mg-1080x1920.mp4` | 32.8s · 1080×1920 · 30fps · AAC 48kHz | **成品示例**：复刻音色口播 + 上面那条 BGM 混音，实测 −14.2 LUFS / −1.1 dBFS | [demo-vo-mg-1080x1920.mp4](https://raw.githubusercontent.com/MuchenXu-7kh/image/main/voice-bgm-demo/demo-vo-mg-1080x1920.mp4) |
-
-一条命令拉齐四份素材：
 
 ```bash
 BASE=https://raw.githubusercontent.com/MuchenXu-7kh/image/main/voice-bgm-demo
-curl -LO  $BASE/sample-voice-punv1.mp3
 curl -LO  $BASE/bgm-we-never-vibe-trimmed.mp3
-curl -LO  $BASE/demo-vo-mg-1080x1920.mp4
-curl -LO  $BASE/bgm-ep04-stayup-trimmed.mp3
 ```
 
-成品示例用的混音链、参数就是本文第四节那套，可以直接拿来对照听感。
+音色样本 `sample-voice-punv1.mp3`（26.25s · 44.1kHz 立体声 · 192kbps）和成品示例 `demo-vo-mg-1080x1920.mp4`（32.8s · 1080×1920 · 30fps · AAC 48kHz，实测 −14.2 LUFS / −1.1 dBFS）不属于 BGM，已从该目录移出，下文用法照旧。
 
 > 本仓库只放素材，不含任何 API Key、token、voice_id 或账号信息。所有请求都从环境变量读 `DASHSCOPE_API_KEY`。
 
@@ -138,13 +132,12 @@ ffmpeg -i out.mp4 -filter_complex ebur128=peak=true -f null - 2>&1 | grep -E "I:
 
 - `sample-voice-punv1.mp3` 是真人录音，音色复刻需**声音本人同意**；只做自有账号内容。
 - `bgm-we-never-vibe-trimmed.mp3` 为自行录屏剪辑的素材，公开传播/商用前请自行确认版权归属。
-- `bgm-ep04-stayup-trimmed.mp3` 是自产视频 ep04 的成品音轨（复刻音色口播 + 上述 BGM 混音），仅供自有账号内容使用。
 - 仓库里只有素材和说明，没有任何密钥、音色 ID 或账号信息。
 
 ## 七、可直接复制的提示词
 
 > 你是口播配音执行助手。用 DashScope 的 `qwen-audio-3.0-tts-flash` 做声音复刻与合成：
-> ① 先用仓库里的 `sample-voice-punv1.mp3`（26.25s/44.1kHz 立体声）走 `POST /services/audio/tts/customization`，`action=create_voice`、`target_model=qwen-audio-3.0-tts-flash`，拿到 voice_id；
+> ① 先用音色样本 `sample-voice-punv1.mp3`（26.25s/44.1kHz 立体声）走 `POST /services/audio/tts/customization`，`action=create_voice`、`target_model=qwen-audio-3.0-tts-flash`，拿到 voice_id；
 > ② 再调 `POST /services/audio/tts/SpeechSynthesizer`，`input.text` 放稿子、`input.voice` 放 voice_id、`format=mp3`、`sample_rate=24000`，返回的 http 音频链接改成 https 再下载；
 > ③ 最后用 ffmpeg 把 `bgm-we-never-vibe-trimmed.mp3`（147.8s，开头已剪 2s）以 `volume=0.45` 铺底、结尾 1.6s 淡出，口播 `apad=whole_dur=<成片时长>`，`amix=duration=longest:normalize=0`，总线 `volume=0.96` + `alimiter=limit=0.94`；
 > ④ 交付前用 `ffmpeg -filter_complex ebur128` 校验，综合响度 −14±0.5 LUFS、真峰 ≤ −1 dBFS。
