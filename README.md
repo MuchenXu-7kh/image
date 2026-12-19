@@ -4,15 +4,17 @@
 
 ## 一、仓库里有什么
 
-`voice-bgm-demo/` 只放 BGM，现在只有一条：
+`voice-bgm-demo/` 只放 BGM，现在有两条：
 
 | 文件 | 规格 | 用途 | 直链 |
 |---|---|---|---|
 | `bgm-we-never-vibe-trimmed.mp3` | 147.80s · 44.1kHz 单声道 · 321kbps（含 512×512 封面） | **BGM**，《We Never（若如初见）Vibe 氛围版》·秋成，开头 2 秒已剪掉 | [bgm-we-never-vibe-trimmed.mp3](https://raw.githubusercontent.com/MuchenXu-7kh/image/main/voice-bgm-demo/bgm-we-never-vibe-trimmed.mp3) |
+| `bgm-tides-of-time-trimmed.mp3` | 183.75s · 44.1kHz 单声道 · 192kbps | **BGM**，《Tides of Time》·TypeD（曲/编曲 TypeD），开头 1.43 秒静音已剪掉，尾部空白和录屏杂音已剪 | [bgm-tides-of-time-trimmed.mp3](https://raw.githubusercontent.com/MuchenXu-7kh/image/main/voice-bgm-demo/bgm-tides-of-time-trimmed.mp3) |
 
 ```bash
 BASE=https://raw.githubusercontent.com/MuchenXu-7kh/image/main/voice-bgm-demo
 curl -LO  $BASE/bgm-we-never-vibe-trimmed.mp3
+curl -LO  $BASE/bgm-tides-of-time-trimmed.mp3
 ```
 
 音色样本 `sample-voice-punv1.mp3`（26.25s · 44.1kHz 立体声 · 192kbps）和成品示例 `demo-vo-mg-1080x1920.mp4`（32.8s · 1080×1920 · 30fps · AAC 48kHz，实测 −14.2 LUFS / −1.1 dBFS）不属于 BGM，已从该目录移出，下文用法照旧。
@@ -131,7 +133,7 @@ ffmpeg -i out.mp4 -filter_complex ebur128=peak=true -f null - 2>&1 | grep -E "I:
 ## 六、授权与使用
 
 - `sample-voice-punv1.mp3` 是真人录音，音色复刻需**声音本人同意**；只做自有账号内容。
-- `bgm-we-never-vibe-trimmed.mp3` 为自行录屏剪辑的素材，公开传播/商用前请自行确认版权归属。
+- `bgm-we-never-vibe-trimmed.mp3`、`bgm-tides-of-time-trimmed.mp3` 均为自行录屏剪辑的素材，公开传播/商用前请自行确认版权归属。
 - 仓库里只有素材和说明，没有任何密钥、音色 ID 或账号信息。
 
 ## 七、可直接复制的提示词
@@ -139,6 +141,6 @@ ffmpeg -i out.mp4 -filter_complex ebur128=peak=true -f null - 2>&1 | grep -E "I:
 > 你是口播配音执行助手。用 DashScope 的 `qwen-audio-3.0-tts-flash` 做声音复刻与合成：
 > ① 先用音色样本 `sample-voice-punv1.mp3`（26.25s/44.1kHz 立体声）走 `POST /services/audio/tts/customization`，`action=create_voice`、`target_model=qwen-audio-3.0-tts-flash`，拿到 voice_id；
 > ② 再调 `POST /services/audio/tts/SpeechSynthesizer`，`input.text` 放稿子、`input.voice` 放 voice_id、`format=mp3`、`sample_rate=24000`，返回的 http 音频链接改成 https 再下载；
-> ③ 最后用 ffmpeg 把 `bgm-we-never-vibe-trimmed.mp3`（147.8s，开头已剪 2s）以 `volume=0.45` 铺底、结尾 1.6s 淡出，口播 `apad=whole_dur=<成片时长>`，`amix=duration=longest:normalize=0`，总线 `volume=0.96` + `alimiter=limit=0.94`；
+> ③ 最后用 ffmpeg 从两条 BGM 里任选一条（`bgm-we-never-vibe-trimmed.mp3` 147.8s / `bgm-tides-of-time-trimmed.mp3` 183.75s，均已剪掉开头空白）以 `volume=0.45` 铺底、结尾 1.6s 淡出，口播 `apad=whole_dur=<成片时长>`，`amix=duration=longest:normalize=0`，总线 `volume=0.96` + `alimiter=limit=0.94`；
 > ④ 交付前用 `ffmpeg -filter_complex ebur128` 校验，综合响度 −14±0.5 LUFS、真峰 ≤ −1 dBFS。
 > 约束：不要用 sidechaincompress，不要用 loudnorm，密钥只从环境变量 `DASHSCOPE_API_KEY` 读取，不要写进任何文件或命令历史。
